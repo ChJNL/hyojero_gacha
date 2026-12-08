@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f3ed">
+  <meta name="description" content="이상하고 귀여운 효제로 20종을 모으는 무료 랜덤 뽑기 게임">
+  <title>효제로 수집소 · 랜덤 뽑기게임</title>
+  <link rel="stylesheet" href="./css/style.css">
+  <script type="module" src="./js/script.js"></script>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <a class="brand" href="./"><span class="brand-icon" aria-hidden="true">ㅎ</span><span>효제로 수집소<small>이상한 친구들을 만나는 곳</small></span></a>
+      <span class="edition">첫 번째 수집 · 20종</span>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="title">
+        <p class="eyebrow">평범한 하루에, 조금 이상한 만남</p>
+        <h1 id="title">오늘은 어떤<br><span>효제로</span>를 만날까요?</h1>
+        <p class="intro-copy">이름은 황당해도 능력은 확실한 친구들.<br>하나씩 만나고, 나만의 도감을 채워 보세요.</p>
+      </section>
+
+      <div class="play-layout">
+        <section class="machine panel" aria-labelledby="machine-title">
+          <div class="section-heading"><h2 id="machine-title">효제로 뽑기</h2><span class="tag">꽝 없이 모두 친구</span></div>
+          <div class="machine-stage" aria-hidden="true">
+            <span class="stage-spark spark-one">✦</span><span class="stage-spark spark-two">✧</span>
+            <div class="capsule-machine"><div class="machine-sign">효제로가 살아요</div><div class="glass"><span class="ball ball-a">?</span><span class="ball ball-b">ㅎ</span><span class="ball ball-c">?</span><span class="ball ball-d">ㅎ</span><span class="ball ball-e">?</span></div><div class="machine-base"><div class="knob">✦</div><div class="outlet"></div></div></div>
+            <span class="stage-caption">작고 수상한 만남이 기다리는 중</span>
+          </div>
+          <div class="draw-controls"><button class="primary" id="draw-button" type="button">효제로 만나기 <span id="draw-cost">100 코인</span></button><p id="draw-help">등급별 확률은 아래에서 확인할 수 있어요.</p></div>
+          <details class="probabilities"><summary>뽑기 확률과 규칙 보기</summary><div id="probability-list"></div><p>위 확률은 패시브 적용 전 기준입니다. 같은 등급 안에서는 동일한 확률로 등장합니다.</p><p>승급은 최대 한 단계이며 상한은 영웅입니다. 무료 추가 뽑기는 유료 뽑기당 최대 1회입니다. 새 효과는 다음 뽑기부터 적용됩니다.</p></details>
+        </section>
+
+        <aside class="sidebar" aria-label="게임 현황">
+          <section class="wallet panel" aria-labelledby="wallet-title"><p class="eyebrow" id="wallet-title">나의 코인</p><p class="coin-balance"><span aria-hidden="true">●</span> <strong id="coins">1,000</strong></p><button class="secondary" id="collect-button" type="button">코인 모으기 <span id="collect-reward">+10</span></button><p class="muted">횟수 제한 없이 모을 수 있어요.</p></section>
+          <section class="progress-panel panel" aria-labelledby="progress-title"><div class="section-heading"><h2 id="progress-title">수집 여정</h2><span id="progress-percent">0%</span></div><p class="progress-count"><strong id="owned-count">0</strong><span> / 20 친구</span></p><progress id="collection-progress" max="20" value="0">0 / 20</progress><p class="muted" id="draw-stat">아직 첫 만남을 기다리고 있어요.</p></section>
+          <section class="effects-panel panel" aria-labelledby="effects-title"><div class="section-heading"><h2 id="effects-title">함께하는 능력</h2><span aria-hidden="true">✧</span></div><div id="effects-list"></div><p class="muted">영웅 이상 친구를 만나면 자동으로 적용됩니다. 중복 친구의 능력은 한 번만 적용됩니다.</p></section>
+        </aside>
+      </div>
+
+      <section class="collection-section" aria-labelledby="collection-title">
+        <div class="collection-heading"><div><p class="eyebrow">하나씩 채우는 즐거움</p><h2 id="collection-title">나의 효제로 도감</h2></div><label class="owned-filter"><input type="checkbox" id="owned-only"> 보유한 친구만</label></div>
+        <div id="rarity-filters" class="filters" role="group" aria-label="등급 필터"></div>
+        <div class="collection-grid" id="collection-grid"></div>
+      </section>
+
+      <section class="history-section" aria-labelledby="history-title"><h2 id="history-title">최근 만난 친구들</h2><ol id="history-list" class="history-list"></ol></section>
+      <p id="game-message" class="game-message" role="status" aria-live="polite"></p>
+      <p id="storage-warning" class="storage-warning" role="alert" hidden></p>
+    </main>
+
+    <footer><div><strong>효제로 수집소</strong><p>수상하지만 소중한, 스무 번의 발견.</p></div><div class="settings"><label><input type="checkbox" id="reduced-motion"> 등장 움직임 줄이기</label><span id="save-status">저장 준비 중</span><button type="button" id="reset-button" class="text-button">게임 초기화</button></div><p class="storage-note">진행 기록은 이 브라우저에 저장됩니다. 기기 간 동기화는 지원하지 않습니다.</p></footer>
+  </div>
+
+  <dialog id="result-dialog" aria-labelledby="result-title"><div class="result-content"><p class="eyebrow">새로운 만남을 축하해요</p><h2 id="result-title">효제로가 찾아왔어요!</h2><div id="result-cards" class="result-cards"></div><p id="result-summary"></p><button class="primary" type="button" id="close-result">도감에 잘 모셔두기</button></div></dialog>
+  <noscript>이 게임을 실행하려면 브라우저에서 JavaScript를 활성화해 주세요.</noscript>
+</body>
+</html>

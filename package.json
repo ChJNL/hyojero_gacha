@@ -1,0 +1,7 @@
+{
+  "name": "hyojero-gacha",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test", "start": "node tools/serve.js", "test:browser": "node tools/browser-check.js" }
+}
