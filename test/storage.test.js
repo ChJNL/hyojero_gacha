@@ -19,12 +19,26 @@ test('선택 항목 누락은 기본값으로 복원한다', () => {
   assert.deepEqual(validateState(state), createState());
 });
 test('손상 데이터와 미래 버전은 원본을 유지하고 자동 저장을 막는다', () => {
-  for (const raw of ['{', 'null', JSON.stringify({ ...createState(), version: 2 })]) {
+  for (const raw of ['{', 'null', JSON.stringify({ ...createState(), version: CONFIG.saveVersion + 1 })]) {
     const storage = memory(); storage.setItem(CONFIG.storageKey, raw);
     const loaded = loadGame(storage);
     assert.equal(loaded.writable, false); assert.ok(loaded.message);
     assert.equal(storage.getItem(CONFIG.storageKey), raw);
   }
+});
+test('버전 1 저장을 코인과 보유 기록을 유지하며 이전한다', () => {
+  const old = {
+    version: 1, coins: 900, inventory: { potato: 1 },
+    stats: { totalDraws: 1, paidDraws: 1 }, history: [],
+    settings: { reducedMotion: true },
+  };
+  const state = validateState(old);
+  assert.equal(state.version, CONFIG.saveVersion);
+  assert.equal(state.coins, 900);
+  assert.deepEqual(state.inventory, old.inventory);
+  assert.deepEqual(state.stats, { totalDraws: 1, paidDraws: 1, ticketDraws: 0 });
+  assert.equal(state.settings.reducedMotion, true);
+  assert.equal(state.tickets, 0);
 });
 test('음수·무한값·알 수 없는 캐릭터·불일치 통계를 거부한다', () => {
   for (const mutate of [

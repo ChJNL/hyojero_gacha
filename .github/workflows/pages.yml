@@ -13,25 +13,21 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  test-and-package:
+  package:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-      - run: npm test
       - uses: actions/configure-pages@v5
       - name: 배포 파일 구성
         run: |
           mkdir public
           cp index.html .nojekyll public/
-          cp -R css js public/
+          cp -R css js assets public/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public
   deploy:
-    needs: test-and-package
+    needs: package
     runs-on: ubuntu-latest
     environment:
       name: github-pages

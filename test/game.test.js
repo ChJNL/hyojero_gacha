@@ -59,7 +59,28 @@ test('무료 추가 뽑기는 1회만 제공하고 환급을 반복하지 않는
   const result = draw(state, sequence(0, 0, 0, 0, 0, 0));
   assert.equal(result.results.length, 2); assert.equal(result.results[1].free, true);
   assert.equal(result.refund, 30); assert.equal(state.coins, 930);
-  assert.deepEqual(state.stats, { totalDraws: 2, paidDraws: 1 });
+  assert.deepEqual(state.stats, { totalDraws: 2, paidDraws: 1, ticketDraws: 0 });
+});
+test('중복 다섯 번으로 뽑기권을 받고 뽑기권 중복은 도장을 지급하지 않는다', () => {
+  const state = createState();
+  for (let i = 0; i < 6; i++) draw(state, () => 0);
+  assert.equal(state.stamps, 0);
+  assert.equal(state.tickets, 1);
+  const coins = state.coins;
+  const result = draw(state, () => 0, { useTicket: true });
+  assert.equal(result.ok, true);
+  assert.equal(result.stampsEarned, 0);
+  assert.equal(state.coins, coins);
+  assert.equal(state.tickets, 0);
+  assert.equal(state.stats.ticketDraws, 1);
+});
+test('수집 보상은 목표마다 한 번 지급한다', () => {
+  const state = createState();
+  for (const value of [0, 0.2, 0.4, 0.6]) draw(state, sequence(0, value));
+  const result = draw(state, sequence(0, 0.8));
+  assert.deepEqual(result.milestones, [5]);
+  assert.equal(result.milestoneReward, 200);
+  assert.deepEqual(draw(state, () => 0).milestones, []);
 });
 test('새로 획득한 패시브는 다음 거래부터 적용한다', () => {
   const state = createState();
