@@ -50,7 +50,7 @@ export function playSound(name, value = 0) {
   else if (name === 'open') { note(360, 0, 0.08, 'triangle', 720); note(720, 0.06, 0.09, 'sine'); }
   else if (name === 'duplicate') { note(280, 0, 0.14, 'triangle', 240); note(180, 0.14, 0.23, 'triangle', 95); }
   else if (name === 'reveal') {
-    const melodies = [[330, 260], [392, 494, 587], [440, 554, 659, 880], [523, 659, 784, 1047], [523, 659, 784, 988, 1047, 1319]];
+    const melodies = [[330, 260], [392, 494, 587], [440, 554, 659, 880], [523, 659, 784, 1047], [523, 659, 784, 988, 1047, 1319], [262, 392, 523, 659, 784, 1047, 1568]];
     melodies[value].forEach((frequency, i) => note(frequency, i * 0.085, 0.24, value >= 3 ? 'triangle' : 'sine'));
   } else if (name === 'reward') [523, 659, 784, 1047].forEach((frequency, i) => note(frequency, i * 0.1, 0.22, 'sine'));
 }

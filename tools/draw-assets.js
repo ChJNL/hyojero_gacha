@@ -1,6 +1,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { extendArt } from './new-art.js';
 
 // Original vector drawings. All geometry is authored here; no external images.
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../assets/images');
@@ -40,6 +41,7 @@ const facePositions = {
   fridge: [116,133,'flat'], monday: [120,121,'flat'], 'expensive-fish': [120,109,'sad'],
   mother: [116,119,'sad'], president: [108,123,'smug'], pork: [120,116,'smug'], origin: [120,110,'smug'],
 };
+extendArt({ drawings, facePositions, feet, hands, bean, face });
 function expression(x, y, repeated) {
   return face(x, y, repeated ? 'smug' : 'flat')
     .replace(`<path d="M${x-24} ${y-13}l9 2m21-2 10-3"`, `<path d="M${x-25} ${y-16}l12 ${repeated ? '-2' : '7'}m20-5 12-5"`)
@@ -60,9 +62,9 @@ const machine = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 410"><
 const animatedMachine = machine.replace('<svg xmlns=', '<svg id="spinning" xmlns=').replace('<g stroke="#29251f"', '<style>@keyframes knob-turn{to{transform:rotate(360deg)}}svg:target .machine-knob{transform-origin:130px 309px;animation:knob-turn .65s linear infinite}@media(prefers-reduced-motion:reduce){svg:target .machine-knob{animation:none}}</style><g stroke="#29251f"').replace('<circle cx="130" cy="309" r="29" fill="#edcf6d"/><path d="M110 308l40 3" stroke-width="11"/>', '<g class="machine-knob"><circle cx="130" cy="309" r="29" fill="#edcf6d"/><path d="M110 308l40 3" stroke-width="11"/></g>');
 await writeFile(resolve(root, 'machine.svg'), animatedMachine);
 const assembly = Object.values(drawings).map((drawing, index) => `<g transform="translate(${10 + (index % 5) * 110} ${45 + Math.floor(index / 5) * 85}) scale(.35)">${drawing}</g>`).join('');
-await writeFile(resolve(root, 'completion.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 400"><rect x="6" y="6" width="548" height="388" rx="20" fill="#f3e4b1" stroke="#29251f" stroke-width="3"/><path d="M30 28l13 12m470-12-12 12m-230-19 5 12m-99-4 8 7m193-11-4 12" stroke="#b893bc" stroke-width="5" stroke-linecap="round"/><text x="280" y="35" font-family="sans-serif" font-size="20" font-weight="bold" fill="#795c38" text-anchor="middle">20 / 20</text><g stroke="#29251f" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">${assembly}</g></svg>`);
+await writeFile(resolve(root, 'completion.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 750"><rect x="6" y="6" width="548" height="738" rx="20" fill="#f3e4b1" stroke="#29251f" stroke-width="3"/><path d="M30 28l13 12m470-12-12 12m-230-19 5 12m-99-4 8 7m193-11-4 12" stroke="#b893bc" stroke-width="5" stroke-linecap="round"/><text x="280" y="35" font-family="sans-serif" font-size="20" font-weight="bold" fill="#795c38" text-anchor="middle">37 / 37</text><g stroke="#29251f" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">${assembly}</g></svg>`);
 await writeFile(resolve(root, 'capsule.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160"><g stroke="#29251f" stroke-width="5" stroke-linejoin="round"><circle cx="80" cy="80" r="60" fill="#b8a3d5"/><path d="M20 80a60 60 0 0 0 120 0z" fill="#f7d879"/><path d="M42 49q7-12 20-14" fill="none" stroke="#fff5d7" stroke-width="8" stroke-linecap="round"/><path d="M64 59q-2-17 17-17 21 0 16 18-3 8-13 12v10" fill="none" stroke-linecap="round"/><circle cx="84" cy="94" r="3" fill="#29251f"/></g></svg>`);
 await writeFile(resolve(root, 'unknown.svg'), svg(`<path d="M71 174q-25-28-2-75 22-45 65-33 48 12 47 65 0 52-56 56-35 0-54-13z" fill="#d4d0c0"/><path d="M105 102q0-24 23-22 24 3 18 23-3 10-18 18v11" fill="none"/><circle cx="127" cy="149" r="4" fill="#29251f"/>`, '#d4d0c0'));
 await writeFile(resolve(root, 'coin.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><g stroke="#29251f" stroke-width="2.5"><ellipse cx="26" cy="25" rx="18" ry="20" fill="#c39743"/><ellipse cx="22" cy="23" rx="18" ry="20" fill="#f1ce65"/><ellipse cx="22" cy="23" rx="12" ry="14" fill="none" stroke="#bd9644"/><path d="M16 18h12m-6-5v20m-7-6h13" fill="none" stroke-linecap="round"/></g></svg>`);
 await writeFile(resolve(root, 'favicon.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="3" y="3" width="58" height="58" rx="16" fill="#f1ce65" stroke="#29251f" stroke-width="4"/><path d="M16 25h32m-23-9h14" stroke="#29251f" stroke-width="5" stroke-linecap="round"/><ellipse cx="32" cy="42" rx="12" ry="9" fill="none" stroke="#29251f" stroke-width="5"/></svg>`);
-console.log('캐릭터 20종의 기본·중복·반복 표정과 게임 그림 SVG 제작 완료');
+console.log('캐릭터 37종의 기본·중복·반복 표정과 게임 그림 SVG 제작 완료');

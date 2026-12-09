@@ -54,9 +54,10 @@ export function draw(state, rng = Math.random, { useTicket = false } = {}) {
   let stampsEarned = 0;
   let ticketsEarned = 0;
   for (const result of results) {
-    result.duplicate = (state.inventory[result.id] || 0) > 0;
+    result.duplicate = (state.acquired[result.id] || 0) > 0;
     state.inventory[result.id] = (state.inventory[result.id] || 0) + 1;
-    result.count = state.inventory[result.id];
+    state.acquired[result.id] = (state.acquired[result.id] || 0) + 1;
+    result.count = state.acquired[result.id];
     if (result.duplicate && !useTicket) {
       stampsEarned++; state.stamps++;
       if (state.stamps >= CONFIG.stampsPerTicket) {
@@ -67,12 +68,12 @@ export function draw(state, rng = Math.random, { useTicket = false } = {}) {
     state.history.unshift({ ...result, at: Date.now() });
   }
   state.history = state.history.slice(0, CONFIG.historyLimit);
-  const owned = Object.keys(state.inventory).filter(id => state.inventory[id] > 0).length;
+  const owned = Object.keys(state.acquired).length;
   const milestones = CONFIG.milestones.filter(goal => owned >= goal && !state.claimedMilestones.includes(goal));
   const milestoneReward = Math.floor(CONFIG.milestoneCoins * (10000 + Math.round(effects.coin * 10000)) / 10000) * milestones.length;
   state.coins = Math.min(CONFIG.maxValue, state.coins + milestoneReward);
   state.claimedMilestones.push(...milestones);
-  return { ok: true, cost, refund, results, useTicket, stampsEarned, ticketsEarned, milestones, milestoneReward, completed: milestones.includes(20) };
+  return { ok: true, cost, refund, results, useTicket, stampsEarned, ticketsEarned, milestones, milestoneReward, completed: milestones.includes(CHARACTERS.length) };
 }
 
 export function collectCoins(state) {

@@ -36,7 +36,8 @@ function send(method, params = {}, sessionId) {
   });
 }
 const { targetId } = await send('Target.createTarget', { url: 'about:blank' });
-const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
+let { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
+const tabs = [{ targetId, sessionId }];
 const command = (method, params) => send(method, params, sessionId);
 await command('Runtime.enable'); await command('Page.enable');
 async function evaluate(expression) {
@@ -65,6 +66,18 @@ for await (const line of lines) {
       const { data } = await command('Page.captureScreenshot', { format: 'png', captureBeyondViewport: request.fullPage ?? false });
       const path = resolve('artifacts', request.name || 'manual-preview.png');
       await writeFile(path, Buffer.from(data, 'base64')); console.log(path);
+    } else if (request.action === 'newTab') {
+      const target = await send('Target.createTarget', { url: 'http://127.0.0.1:4173/' });
+      const attached = await send('Target.attachToTarget', { targetId: target.targetId, flatten: true });
+      tabs.push({ targetId: target.targetId, sessionId: attached.sessionId }); sessionId = attached.sessionId;
+      await command('Runtime.enable'); await command('Page.enable');
+      console.log(`탭 ${tabs.length - 1} 선택`);
+    } else if (request.action === 'switchTab') {
+      const tab = tabs[request.index]; sessionId = tab.sessionId;
+      await send('Target.activateTarget', { targetId: tab.targetId }); console.log(`탭 ${request.index} 선택`);
+    } else if (request.action === 'closeTab') {
+      await send('Target.closeTarget', { targetId: tabs[request.index].targetId });
+      tabs.splice(request.index, 1); sessionId = tabs[0].sessionId; console.log('탭 닫기 완료');
     } else if (request.action === 'reload') { await command('Page.reload'); console.log('새로고침 완료'); }
     else if (request.action === 'close') { await send('Browser.close'); break; }
   } catch (error) { console.log(JSON.stringify({ error: error.message })); }
