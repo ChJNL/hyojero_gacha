@@ -1,4 +1,4 @@
-import { mkdir, writeFile } from 'node:fs/promises';
+﻿import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { extendArt } from './new-art.js';

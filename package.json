@@ -1,7 +1,13 @@
 {
   "name": "hyojero-gacha",
-  "version": "1.2.0",
+  "version": "1.4.0",
   "private": true,
   "type": "module",
-  "scripts": { "start": "node tools/serve.js", "draw:assets": "node tools/draw-assets.js", "preview:manual": "node tools/manual-preview.js" }
+  "scripts": {
+    "start": "node tools/serve.js",
+    "draw:assets": "node tools/draw-assets.js",
+    "preview:manual": "node tools/manual-preview.js",
+    "release:prepare": "node tools/release.js --prepare",
+    "build:pages": "node tools/release.js --build"
+  }
 }

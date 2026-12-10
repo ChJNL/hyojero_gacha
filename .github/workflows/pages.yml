@@ -18,11 +18,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
       - name: 배포 파일 구성
-        run: |
-          mkdir public
-          cp index.html .nojekyll public/
-          cp -R css js assets public/
+        run: npm run build:pages
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public

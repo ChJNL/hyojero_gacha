@@ -42,13 +42,14 @@ export function createManagement({ getState, canEdit, commit, notify, element, i
     const state = getState();
     const available = availableCount(state, saleId);
     const quantity = Number($('sale-quantity').value);
-    const valid = Number.isSafeInteger(quantity) && quantity >= 1 && quantity <= available;
+    const totalHeld = Object.values(state.inventory).reduce((sum, count) => sum + count, 0);
+    const valid = Number.isSafeInteger(quantity) && quantity >= 1 && quantity <= available && totalHeld - quantity >= 1;
     $('sale-quantity').max = available;
     $('sale-available').textContent = `보유 ${state.inventory[saleId] || 0} · 작업 중 ${assignedCount(state, saleId)} · 판매 가능 ${available}`;
     $('sale-total').textContent = valid ? `${(quantity * CONFIG.salePrice).toLocaleString('ko-KR')}코인` : '수량을 확인해 주세요';
     $('confirm-sale').disabled = !canEdit() || !valid;
     const character = CHARACTER_BY_ID.get(saleId);
-    $('sale-warning').textContent = valid && quantity === state.inventory[saleId] && Object.keys(character.effect).length
+    $('sale-warning').textContent = Number.isSafeInteger(quantity) && totalHeld - quantity < 1 ? '마지막 보유 효제로 1개체는 판매할 수 없습니다. 작업장에 배치하여 수익을 얻을 수 있습니다.' : valid && quantity === state.inventory[saleId] && Object.keys(character.effect).length
       ? '마지막 개체를 판매하면 이 효제로의 패시브가 비활성화됩니다.' : '작업 중인 개체는 먼저 작업장에서 해제해야 판매할 수 있습니다.';
   }
   function openSale(id) {
@@ -89,22 +90,39 @@ export function createManagement({ getState, canEdit, commit, notify, element, i
         actions.append(smallButton('교체', () => chooseWorker(index)), smallButton('해제', () => commit(() => assignWorker(getState(), index, null))));
         box.append(progress, countdown, actions);
       } else {
-        box.append(element('div', 'empty-slot-icon', '＋'), element('h3', '', '일할 효제로 모집 중'), element('p', 'muted', '가방에서 개체를 배치하세요.'));
+        box.append(element('div', 'empty-slot-icon', '＋'), element('h3', '', '빈 작업 슬롯'), element('p', 'muted', '가방에서 개체를 배치하세요.'));
         box.append(smallButton('효제로 배치', () => chooseWorker(index)));
       }
       return box;
     }));
     const count = Object.values(state.inventory).reduce((sum, value) => sum + value, 0);
     $('bag-count').textContent = `${count.toLocaleString('ko-KR')}개체`;
+    const assigned = state.work.slots.filter(slot => slot.id).length;
+    $('bag-summary-total').textContent = count.toLocaleString('ko-KR');
+    $('bag-summary-assigned').textContent = assigned.toLocaleString('ko-KR');
+    $('bag-summary-available').textContent = (count - assigned).toLocaleString('ko-KR');
     const characters = CHARACTERS.filter(character => state.inventory[character.id] > 0 && (bagRarity === 'all' || character.rarity === bagRarity) && character.name.includes(search));
     $('bag-grid').replaceChildren(...characters.map(character => {
       const box = element('article', `bag-card rarity-${character.rarity}`), rarity = RARITIES[character.rank];
-      box.append(badge(character), image(getCharacterImage(character, state.acquired[character.id]), '', 'character-portrait'), element('h3', '', character.name));
-      box.append(element('p', 'bag-quantities', `보유 ${state.inventory[character.id]} · 배치 ${assignedCount(state, character.id)} · 대기 ${availableCount(state, character.id)}`));
-      box.append(element('p', 'muted', `${rarity.workPeriod / 1000}초당 기본 ${rarity.workCoins.toLocaleString('ko-KR')}코인`));
+      const heading = element('div', 'bag-card-heading');
+      heading.append(badge(character), element('h3', '', character.name));
+      box.append(heading, image(getCharacterImage(character, state.acquired[character.id]), '', 'character-portrait'));
+      const quantities = element('dl', 'bag-quantities');
+      for (const [label, quantity, kind] of [['보유', state.inventory[character.id], 'held'], ['작업 중', assignedCount(state, character.id), 'assigned'], ['배치 가능', availableCount(state, character.id), 'available']]) {
+        const item = element('div', `bag-quantity quantity-${kind}`);
+        const text = quantity >= 100000000 ? `${(quantity / 100000000).toLocaleString('ko-KR', { maximumFractionDigits: 1 })}억` : quantity >= 10000 ? `${(quantity / 10000).toLocaleString('ko-KR', { maximumFractionDigits: 1 })}만` : quantity.toLocaleString('ko-KR');
+        const value = element('dd', quantity >= 10000 ? 'compact-quantity' : '', text);
+        value.title = `${quantity.toLocaleString('ko-KR')}개체`; value.setAttribute('aria-label', value.title);
+        item.append(element('dt', '', label), value); quantities.append(item);
+      }
+      box.append(quantities);
+      const income = element('div', 'bag-income');
+      income.append(element('span', '', '기본 작업 수익'), element('strong', '', `${rarity.workPeriod / 1000}초당 ${rarity.workCoins.toLocaleString('ko-KR')}코인`));
+      box.append(income);
       const actions = element('div', 'bag-actions');
       const place = smallButton('배치', () => chooseSlot(character.id)), sell = smallButton('판매', () => openSale(character.id));
-      place.disabled ||= availableCount(state, character.id) < 1; sell.disabled ||= availableCount(state, character.id) < 1;
+      place.disabled ||= availableCount(state, character.id) < 1; sell.disabled ||= availableCount(state, character.id) < 1 || count <= 1;
+      if (count <= 1) sell.title = '마지막 보유 개체는 판매할 수 없습니다.';
       actions.append(place, sell); box.append(actions); return box;
     }));
     if (!characters.length) $('bag-grid').append(element('p', 'empty-collection', count ? '조건에 맞는 효제로가 없습니다.' : '가방이 비어 있습니다. 뽑기로 효제로를 만나 보세요.'));

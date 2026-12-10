@@ -1,10 +1,10 @@
-export const RARITIES = [
+﻿export const RARITIES = [
   { id: 'common', name: '일반', probability: 60, workPeriod: 3000, workCoins: 1, symbol: 'Ⅰ' },
-  { id: 'rare', name: '희귀', probability: 25, workPeriod: 3000, workCoins: 5, symbol: 'Ⅱ' },
-  { id: 'hero', name: '영웅', probability: 10, workPeriod: 3000, workCoins: 20, symbol: 'Ⅲ' },
-  { id: 'legend', name: '전설', probability: 4, workPeriod: 10000, workCoins: 100, symbol: 'Ⅳ' },
-  { id: 'transcendent', name: '초월', probability: 0.9, workPeriod: 13000, workCoins: 500, symbol: 'Ⅴ' },
-  { id: 'creator', name: '창조주', probability: 0.1, workPeriod: 16000, workCoins: 1000, symbol: 'Ⅵ' },
+  { id: 'rare', name: '희귀', probability: 25, workPeriod: 3000, workCoins: 3, symbol: 'Ⅱ' },
+  { id: 'hero', name: '영웅', probability: 10, workPeriod: 3000, workCoins: 5, symbol: 'Ⅲ' },
+  { id: 'legend', name: '전설', probability: 4, workPeriod: 10000, workCoins: 7, symbol: 'Ⅳ' },
+  { id: 'transcendent', name: '초월', probability: 0.9, workPeriod: 13000, workCoins: 10, symbol: 'Ⅴ' },
+  { id: 'creator', name: '창조주', probability: 0.1, workPeriod: 16000, workCoins: 13, symbol: 'Ⅵ' },
 ];
 
 const groups = [
@@ -57,52 +57,6 @@ export const CHARACTERS = groups.flatMap((group, rank) => group.map(
 ));
 export const CHARACTER_BY_ID = new Map(CHARACTERS.map(character => [character.id, character]));
 
-const personalities = {
-  sock: ['분명 둘이 들어갔는데 혼자 퇴근했다.', '짝은 잠시 외출 중입니다.', '짝이 아니라 저예요.', '양말은 많은데 한 쌍도 없네요.'],
-  'kimchi-lid': ['내용물보다 더 중요한 밀폐 담당자.', '잘 닫아드리겠습니다.', '통은 어디 두셨어요?', '뚜껑만 모아서 뭘 하시게요.'],
-  'yesterday-rice': ['어제는 따뜻했고 오늘은 당당하다.', '아직 먹을 만합니다.', '또 어제네요.', '시간이 지나도 저는 어제입니다.'],
-  'fish-heir': ['유산은 비린내와 대출뿐이었다.', '고등어님께서 남기셨습니다.', '상속세도 같이 드립니다.', '유언장보다 제가 더 많네요.'],
-  'bank-stare': ['통장도 같이 눈을 피했다.', '서로 못 본 척할까요.', '잔고는 안 늘고 저만 늘어요.', '통장도 이제 눈을 감았습니다.'],
-  'elevator-president': ['취임식은 7층 도착 전에 끝났다.', '문이 닫힙니다. 임기가 시작됩니다.', '이번에는 몇 층 정권인가요.', '지지율이 층수보다 낮네요.'],
-  'washer-president': ['공약은 전 국민 추가 헹굼이다.', '국정을 힘차게 돌리겠습니다.', '재선도 탈수 코스입니다.', '정권은 바뀌어도 빨래는 남습니다.'],
-  'kimchi-hearing': ['증인은 묵비권 대신 숙성권을 행사했다.', '뚜껑을 열어주시기 바랍니다.', '또 청문회입니다. 냄새는 증거입니다.', '답변을 숙성 중입니다.'],
-  'minister-bread': ['국정 논의보다 팥과 슈크림이 중요했다.', '총리님은 슈크림파셨습니다.', '추가 예산은 붕어빵에 씁니다.', '국무회의 간식은 제가 정합니다.'],
-  'cosmic-gimbap': ['죄목은 우주 질서에 대한 참기름 과다였다.', '저는 옆구리가 터졌을 뿐입니다.', '다시 출석했습니다. 단무지도 증인입니다.', '판결 전까지 눅눅해질 예정입니다.'],
-  'tax-potato': ['증빙 없는 감자는 전부 압수되었다.', '껍질까지 신고했어야 했나요.', '이번에는 싹도 가져갔습니다.', '남은 건 세금계산서뿐입니다.'],
-  'not-myself': ['어제의 본인이 사직서를 냈다.', '본인 확인이 곤란합니다.', '저 맞습니다. 어제는 아니었고요.', '본인이 너무 많아졌는데요.'],
-  'unsaved-universe': ['우주가 뒤로 가기를 눌러 절반만 남았다.', '저장하시겠습니까? 늦었습니다.', '자동 복구된 저입니다.', '최종_진짜최종_저장안함입니다.'],
-  'zero-cola': ['당류는 없지만 책임은 있다.', '칼로리는 제로. 존재감은 과다.', '기포가 아니라 저입니다.', '무설탕인데 왜 이렇게 끈질기죠.'],
-  'unknown-child': ['가족 단톡방에서도 소개가 보류되었다.', '엄마도 저를 검색 중입니다.', '가족관계증명서가 당황했습니다.', '이쯤 되면 족보를 새로 만드세요.'],
-  'kimchi-ripper': ['배추 한 장을 찢자 우주 한 겹이 열렸다.', '우주는 찢고 김치는 나눕니다.', '또 한 포기 창조했습니다.', '김장 규모가 우주급이네요.'],
-  'cosmic-chase': ['잡히면 뒤진다는 말을 우주 끝까지 실천한다.', '잡을 수 있으면 잡아보세요.', '이번에도 놓쳤… 아니 잡혔네요.', '쫓아오는 우주가 더 지쳤습니다.'],
-  potato: ['국물보다 자존심이 뜨겁다.', '뼈는 없지만 고집은 있습니다.', '또 저예요. 국물 리필은 안 됩니다.', '이 정도면 단골이 아니라 가족인데요.'],
-  egg: ['말려 있는 건 계란뿐만이 아니다.', '제 인생도 잘 말렸습니다.', '또 말려들었네요?', '계란판 하나 채우실 생각인가요.'],
-  fish: ['비린내 대신 당당함을 풍긴다.', '냉장고 한 칸 부탁합니다.', '또 왔습니다. 냉장고 자리 비워두세요.', '이 집 냉장고, 이제 제 겁니다.'],
-  washer: ['양심은 세탁하지 않는다. 아마도.', '탈수는 제가 할게요.', '돌고 돌아 또 저네요.', '이쯤 되면 세탁소를 차리세요.'],
-  microwave: ['30초만 기다리라는 말을 믿지 마라.', '삐. 준비됐습니다.', '데워 드릴까요. 아까 그 실망감.', '또 돌리셨어요? 저는 벌써 뜨겁습니다.'],
-  radish: ['치킨은 있는데 무가 없다. 범인은 여기 있다.', '무슨 일 있었나요?', '무는 없고 저는 또 있습니다.', '치킨무 찾다가 저만 모으시네요.'],
-  bill: ['봉투는 얇고 존재감은 두껍다.', '고객님, 반가운 소식은 아닙니다.', '납부는 안 하시고 또 뽑으셨네요.', '이 정도면 자동이체 걸어주세요.'],
-  deposit: ['통장은 가볍지만 꿈은 자가다.', '돌려받을 수 있을 겁니다. 아마도.', '또 묶였네요. 저 말고 보증금이요.', '부동산보다 제가 더 많아졌네요.'],
-  bite: ['양보하는 척하면서 이미 먹었다.', '마지막 한 입은 제가.', '아, 이번에도 제 몫이네요.', '양보라는 단어를 처음 듣습니다.'],
-  password: ['분명 맞는데 세 번째 틀렸다.', '비밀번호가 틀렸습니다.', '또 틀리셨습니다. 뽑기는 맞고요.', '비밀번호에 제 이름 넣어보세요.'],
-  tofu: ['연두부파와 순두부파 사이에서 흔들린다.', '두부의 평화를 위하여.', '또 두부입니다. 전쟁은 아직입니다.', '이 군대는 전부 두부인가요.'],
-  negotiator: ['비린 조건에도 협상은 성사된다.', '3%면 꽤 큰 양보입니다.', '추가 할인은 곤란합니다.', '저를 몇 명 불러도 할인은 한 번입니다.'],
-  fridge: ['불 끄는 일에도 책임자가 필요하다.', '문 닫았는지 확인하셨죠?', '또 열었네요. 냉기 나갑니다.', '그냥 냉장고 안에 사세요.'],
-  monday: ['출근 대신 확률을 바꾸기로 했다.', '월요일은 없는 요일입니다.', '오늘도 결근입니다.', '저를 모아도 출근 인원은 안 늘어요.'],
-  'expensive-fish': ['집은 없어졌지만 고등어는 커졌다.', '후회는 없습니다. 집도 없습니다.', '보증금을 또 쓰셨군요.', '이젠 바다가 집입니다.'],
-  mother: ['결정적인 순간마다 전화가 온다.', '엄마가 밥 먹으래요.', '저 또 가봐야 합니다.', '어머니가 이제 그만 뽑으시랍니다.'],
-  president: ['공약은 전 국민 무료 해동이다.', '여러분의 식사를 책임지겠습니다.', '재선에 성공했습니다.', '임기 제한이 없어서 다행이네요.'],
-  pork: ['제육 앞에서는 모두가 한마음이다.', '추가 한 접시 가끔 드립니다.', '협회 인원이 또 늘었군요.', '정기총회 메뉴는 늘 제육입니다.'],
-  origin: ['모든 효제로의 시작. 책임은 지지 않는다.', '이 모든 일의 원인입니다.', '제가 저를 또 낳았네요.', '가계도가 이제 원형입니다.'],
-  imposter: ['끝까지 읽으면 이름부터 수상하다.', '들켰네요. 그래도 데려가세요.', '알면서 또 데려가시네요.', '이쯤 되면 제가 진짜 아닐까요.'],
-};
-for (const character of CHARACTERS) {
-  const [story, first, duplicate, repeated] = personalities[character.id];
-  Object.assign(character, { story, first, duplicate, repeated, image: `./assets/images/${character.id}.svg` });
-}
-export function getCharacterLine(character, count) {
-  return count <= 1 ? character.first : count < 4 ? character.duplicate : character.repeated;
-}
 export function getCharacterImage(character, count = 1) {
   const suffix = count >= 4 ? '-repeated' : count > 1 ? '-duplicate' : '';
   return `./assets/images/${character.id}${suffix}.svg`;

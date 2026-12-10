@@ -42,6 +42,8 @@ export function sellCharacters(state, id, quantity) {
     return { ok: false, message: '판매할 수량을 확인해 주세요. 작업 중인 개체는 먼저 해제해야 합니다.' };
   }
   const amount = quantity * CONFIG.salePrice;
+  const totalHeld = Object.values(state.inventory).reduce((sum, count) => sum + count, 0);
+  if (totalHeld - quantity < 1) return { ok: false, message: '수익을 계속 얻을 수 있도록 마지막 효제로 1개체는 판매할 수 없습니다.' };
   if (state.coins + amount > CONFIG.maxValue) return { ok: false, message: '코인 보유 한도를 초과합니다. 코인을 사용하거나 판매 수량을 줄여 주세요.' };
   state.inventory[id] -= quantity;
   if (state.inventory[id] === 0) delete state.inventory[id];

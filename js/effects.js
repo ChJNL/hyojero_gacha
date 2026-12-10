@@ -14,6 +14,3 @@ export function getEffects(state) {
 export function getDrawCost(effects) {
   return Math.ceil(CONFIG.drawCost * (10000 - Math.round(effects.discount * 10000)) / 10000);
 }
-export function getCoinReward(effects) {
-  return Math.floor(CONFIG.collectCoins * (10000 + Math.round(effects.coin * 10000)) / 10000);
-}

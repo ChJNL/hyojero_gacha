@@ -78,7 +78,8 @@ for await (const line of lines) {
     } else if (request.action === 'closeTab') {
       await send('Target.closeTarget', { targetId: tabs[request.index].targetId });
       tabs.splice(request.index, 1); sessionId = tabs[0].sessionId; console.log('탭 닫기 완료');
-    } else if (request.action === 'reload') { await command('Page.reload'); console.log('새로고침 완료'); }
+    } else if (request.action === 'command') { console.log(JSON.stringify(await command(request.method, request.params || {}))); }
+    else if (request.action === 'reload') { await command('Page.reload'); console.log('새로고침 완료'); }
     else if (request.action === 'close') { await send('Browser.close'); break; }
   } catch (error) { console.log(JSON.stringify({ error: error.message })); }
 }

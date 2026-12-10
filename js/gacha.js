@@ -1,6 +1,6 @@
 import { CHARACTERS, RARITIES } from './characters.js';
 import { CONFIG } from './config.js';
-import { getEffects, getDrawCost, getCoinReward } from './effects.js';
+import { getEffects, getDrawCost } from './effects.js';
 
 function random(rng) {
   const value = rng();
@@ -35,36 +35,26 @@ function makeResult(effects, rng) {
   return { id: character.id, originalRank, upgraded: rank > originalRank, reselected };
 }
 
-export function draw(state, rng = Math.random, { useTicket = false } = {}) {
+export function draw(state, rng = Math.random) {
+  if (state.pendingDraw) return { ok: false, message: '먼저 미개봉 캡슐을 열어 주세요.' };
   const effects = getEffects(state);
-  const cost = useTicket ? 0 : getDrawCost(effects);
-  if (useTicket && state.tickets < 1) return { ok: false, message: '무료 뽑기권이 아직 없습니다.' };
-  if (state.coins < cost) return { ok: false, message: '코인이 부족합니다. 코인을 모아 주세요.' };
-  if (state.stats.totalDraws > CONFIG.maxValue - 2 || state.stats.paidDraws >= CONFIG.maxValue || state.stats.ticketDraws >= CONFIG.maxValue) {
+  const cost = getDrawCost(effects);
+  if (state.coins < cost) return { ok: false, message: '코인이 부족합니다. 작업장에 효제로를 배치해 주세요.' };
+  if (state.stats.totalDraws > CONFIG.maxValue - 2 || state.stats.paidDraws >= CONFIG.maxValue) {
     return { ok: false, message: '최대 뽑기 횟수에 도달했습니다.' };
   }
-  const results = [{ ...makeResult(effects, rng), free: useTicket, ticket: useTicket }];
-  const refund = !useTicket && chance(effects.refund, rng) ? Math.floor(cost * CONFIG.refundRatio) : 0;
-  if (!useTicket && chance(effects.extra, rng)) results.push({ ...makeResult(effects, rng), free: true, ticket: false });
+  const results = [{ ...makeResult(effects, rng), free: false }];
+  const refund = chance(effects.refund, rng) ? Math.floor(cost * CONFIG.refundRatio) : 0;
+  if (chance(effects.extra, rng)) results.push({ ...makeResult(effects, rng), free: true });
   // Commit only after all random decisions succeed.
   state.coins = state.coins - cost + refund;
-  if (useTicket) { state.tickets--; state.stats.ticketDraws++; }
-  else state.stats.paidDraws++;
+  state.stats.paidDraws++;
   state.stats.totalDraws += results.length;
-  let stampsEarned = 0;
-  let ticketsEarned = 0;
   for (const result of results) {
     result.duplicate = (state.acquired[result.id] || 0) > 0;
     state.inventory[result.id] = (state.inventory[result.id] || 0) + 1;
     state.acquired[result.id] = (state.acquired[result.id] || 0) + 1;
     result.count = state.acquired[result.id];
-    if (result.duplicate && !useTicket) {
-      stampsEarned++; state.stamps++;
-      if (state.stamps >= CONFIG.stampsPerTicket) {
-        state.stamps -= CONFIG.stampsPerTicket;
-        state.tickets = Math.min(CONFIG.maxValue, state.tickets + 1); ticketsEarned++;
-      }
-    }
     state.history.unshift({ ...result, at: Date.now() });
   }
   state.history = state.history.slice(0, CONFIG.historyLimit);
@@ -73,11 +63,7 @@ export function draw(state, rng = Math.random, { useTicket = false } = {}) {
   const milestoneReward = Math.floor(CONFIG.milestoneCoins * (10000 + Math.round(effects.coin * 10000)) / 10000) * milestones.length;
   state.coins = Math.min(CONFIG.maxValue, state.coins + milestoneReward);
   state.claimedMilestones.push(...milestones);
-  return { ok: true, cost, refund, results, useTicket, stampsEarned, ticketsEarned, milestones, milestoneReward, completed: milestones.includes(CHARACTERS.length) };
-}
-
-export function collectCoins(state) {
-  const reward = Math.min(getCoinReward(getEffects(state)), CONFIG.maxValue - state.coins);
-  state.coins += reward;
-  return reward;
+  const outcome = { ok: true, cost, refund, results, milestones, milestoneReward, completed: milestones.includes(CHARACTERS.length) };
+  state.pendingDraw = outcome;
+  return outcome;
 }
